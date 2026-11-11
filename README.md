@@ -1,4 +1,4 @@
-# WatchTogether
+# ytsync
 
 Watch YouTube videos in sync with friends, with live chat and voice. Free and self-hosted.
 It uses no paid APIs and needs no API keys.
@@ -43,7 +43,7 @@ Needs a long-running server, so serverless hosts like Vercel won't work.
 An Oracle Cloud "Always Free" VM (or any small VPS) is enough.
 
 1. Install Node.js, copy the project, then `npm install && npm run build`.
-2. Keep it running with a process manager, e.g. `npx pm2 start "npm start" --name watchtogether`.
+2. Keep it running with a process manager, e.g. `npx pm2 start "npm start" --name ytsync`.
 3. Put **Caddy** in front for free automatic HTTPS (the microphone only works over HTTPS):
 
    ```

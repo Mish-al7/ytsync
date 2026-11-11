@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { parseVideoId, randomRoomId } from '../lib/youtube';
+import { ChatIcon, Logo, MicIcon, PlayIcon, SyncIcon } from '../components/ui';
 
 export default function Home() {
   const router = useRouter();
@@ -30,41 +31,74 @@ export default function Home() {
   };
 
   return (
-    <main className="home">
-      <h1>WatchTogether</h1>
-      <p className="muted">Watch YouTube in sync with friends. Chat and talk while you watch.</p>
+    <div className="home">
+      <header className="home-top">
+        <Logo />
+      </header>
 
-      <form className="card" onSubmit={createRoom}>
-        <h2>Start a room</h2>
-        <input
-          value={link}
-          onChange={(e) => {
-            setLink(e.target.value);
-            setError('');
-          }}
-          placeholder="YouTube link (optional)"
-          aria-label="YouTube link"
-        />
-        <button type="submit">Create room</button>
-      </form>
+      <main className="hero">
+        <h1>
+          Watch YouTube <span>together</span>
+        </h1>
+        <p className="lead">
+          Paste a link, share the room, and everyone watches the same moment, with live chat and voice.
+        </p>
 
-      <form className="card" onSubmit={joinRoom}>
-        <h2>Join a room</h2>
-        <input
-          value={code}
-          onChange={(e) => {
-            setCode(e.target.value);
-            setError('');
-          }}
-          placeholder="Room link or code"
-          aria-label="Room link or code"
-        />
-        <button type="submit" className="secondary">
-          Join
-        </button>
-      </form>
+        <form className="start-form" onSubmit={createRoom}>
+          <input
+            className="field"
+            value={link}
+            onChange={(e) => {
+              setLink(e.target.value);
+              setError('');
+            }}
+            placeholder="Paste a YouTube link (optional)"
+            aria-label="YouTube link"
+          />
+          <button type="submit" className="pill red">
+            <PlayIcon size={20} />
+            Start watching
+          </button>
+        </form>
 
-      {error && <p className="error">{error}</p>}
-    </main>
+        <div className="divider">or join a friend</div>
+
+        <form className="start-form" onSubmit={joinRoom}>
+          <input
+            className="field"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value);
+              setError('');
+            }}
+            placeholder="Room link or code"
+            aria-label="Room link or code"
+          />
+          <button type="submit" className="pill">
+            Join room
+          </button>
+        </form>
+
+        {error && <p className="alert">{error}</p>}
+
+        <div className="features">
+          <div className="feature">
+            <SyncIcon />
+            <h3>Perfect sync</h3>
+            <p>Play, pause and skip for everyone at once.</p>
+          </div>
+          <div className="feature">
+            <ChatIcon />
+            <h3>Live chat</h3>
+            <p>React to every moment as it happens.</p>
+          </div>
+          <div className="feature">
+            <MicIcon />
+            <h3>Voice</h3>
+            <p>Talk while you watch, straight from the browser.</p>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
