@@ -6,9 +6,13 @@ import { io } from 'socket.io-client';
 import { loadYouTubeApi, parseVideoId } from '../../../lib/youtube';
 import { useVoice } from '../../../lib/useVoice';
 import {
+  AmbientBackdrop,
+  ArrowRightIcon,
   Avatar,
   CallEndIcon,
   CheckIcon,
+  Equalizer,
+  FilmIcon,
   GroupIcon,
   LinkIcon,
   Logo,
@@ -368,59 +372,98 @@ export default function Room({ roomId, initialVideo }) {
   };
 
   if (!joined) {
+    const previewName = name.trim() || 'Guest';
     return (
       <main className="gate">
+        <AmbientBackdrop />
+        <div className="gate-spotlight" aria-hidden="true" />
+
         <form className="gate-card" onSubmit={join}>
-          <div>
+          <div className="gate-top">
             <Logo />
+            <span className="room-code-pill">ROOM · {roomId}</span>
           </div>
-          <h1>Join the watch party</h1>
-          <p className="sub">Pick a name your friends will see.</p>
+
+          <div className="gate-avatar-stage">
+            <div className="gate-avatar-ring">
+              <Avatar name={previewName} size={64} />
+            </div>
+            <span className="gate-preview-name">{previewName}</span>
+          </div>
+
+          <div className="gate-copy">
+            <h1>Take your seat</h1>
+            <p className="sub">Pick a display name your friends will recognize in the room.</p>
+          </div>
+
+          {initialVideo && (
+            <div className="queued-badge">
+              <FilmIcon size={14} />
+              <span>Video queued &amp; ready to sync</span>
+            </div>
+          )}
+
           <input
             className="field"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
+            placeholder="Your display name"
             aria-label="Your name"
             maxLength={30}
             autoFocus
           />
-          <button type="submit" className="pill red">
-            Join room
+
+          <button type="submit" className="pill red cta-btn">
+            <span>Enter screening room</span>
+            <ArrowRightIcon size={18} />
           </button>
         </form>
+
+        <Link href="/" className="gate-back">
+          ← Back to lobby
+        </Link>
       </main>
     );
   }
 
   const statusLabel = { connected: 'Live', connecting: 'Connecting', reconnecting: 'Reconnecting', error: 'Error' }[status] || status;
   const inVoiceCount = users.filter((u) => u.inVoice).length;
+  const chatMsgCount = chat.filter((m) => !m.system).length;
 
   return (
     <div className="app">
+      <AmbientBackdrop />
+
       <header className="topbar">
-        <Link href="/" className="logo-link" aria-label="ytsync home">
-          <Logo />
-        </Link>
+        <div className="topbar-left">
+          <Link href="/" className="logo-link" aria-label="ytsync home">
+            <Logo />
+          </Link>
+          <span className="room-chip" title={`Room ${roomId}`}>
+            {roomId}
+          </span>
+        </div>
+
         <form className="searchbar" onSubmit={submitVideo}>
           <input
             value={videoInput}
             onChange={(e) => setVideoInput(e.target.value)}
-            placeholder="Paste a YouTube link to play it for everyone"
+            placeholder="Paste a YouTube link to play for everyone..."
             aria-label="YouTube link"
           />
           <button type="submit" aria-label="Play for everyone" title="Play for everyone">
-            <PlayIcon size={22} />
+            <PlayIcon size={20} />
           </button>
         </form>
+
         <div className="topbar-right">
           <span className={`conn conn-${status}`} title={statusLabel}>
             <span className="dot" />
             <span className="conn-label">{statusLabel}</span>
           </span>
-          <button type="button" className="pill" onClick={copyInvite}>
-            {copied ? <CheckIcon /> : <LinkIcon />}
-            {copied ? 'Copied' : 'Invite'}
+          <button type="button" className={`pill invite-btn${copied ? ' copied' : ''}`} onClick={copyInvite}>
+            {copied ? <CheckIcon size={16} /> : <LinkIcon size={16} />}
+            <span>{copied ? 'Copied' : 'Invite'}</span>
           </button>
         </div>
       </header>
@@ -428,89 +471,112 @@ export default function Room({ roomId, initialVideo }) {
       <main className="watch">
         <div className="primary">
           {error && <p className="alert">{error}</p>}
-          <div className="player-wrap">
-            <div ref={containerRef} className="player" />
-            {!videoId && (
-              <div className="player-empty">
-                <span className="big-play">
-                  <PlayIcon size={34} />
-                </span>
-                <p>Paste a YouTube link in the bar above and it plays for everyone in the room.</p>
-              </div>
-            )}
-            {needsTap && (
-              <button type="button" className="pill red tap" onClick={() => playerRef.current?.playVideo()}>
-                <PlayIcon />
-                Tap to start playback
-              </button>
-            )}
-            {toast?.text && (
-              <div className="toast" key={toast.key}>
-                {toast.text}
-              </div>
-            )}
+
+          <div className="player-stage">
+            <div className="player-wrap">
+              <div ref={containerRef} className="player" />
+              {!videoId && (
+                <div className="player-empty">
+                  <div className="projector-rings" aria-hidden="true">
+                    <span className="p-ring r1" />
+                    <span className="p-ring r2" />
+                    <span className="big-play">
+                      <PlayIcon size={32} />
+                    </span>
+                  </div>
+                  <h2>The screen is waiting</h2>
+                  <p>Paste a YouTube link in the bar above and it queues up in sync for everyone.</p>
+                </div>
+              )}
+              {needsTap && (
+                <button type="button" className="pill red tap" onClick={() => playerRef.current?.playVideo()}>
+                  <PlayIcon size={18} />
+                  <span>Tap to start playback</span>
+                </button>
+              )}
+              {toast?.text && (
+                <div className="toast" key={toast.key}>
+                  <span className="toast-dot" aria-hidden="true" />
+                  <span>{toast.text}</span>
+                </div>
+              )}
+            </div>
           </div>
 
           {playerError && <p className="alert">{playerError}</p>}
 
-          <h1 className={`video-title${meta?.title ? '' : ' placeholder'}`}>
-            {meta?.title || (videoId ? 'Loading video…' : 'Nothing playing yet')}
-          </h1>
+          <div className="video-header">
+            <h1 className={`video-title${meta?.title ? '' : ' placeholder'}`}>
+              {meta?.title || (videoId ? 'Loading video…' : 'Nothing playing yet')}
+            </h1>
 
-          <div className="meta-row">
-            <div className="channel">
-              {meta?.author ? (
-                <>
-                  <Avatar name={meta.author} size={40} />
-                  <div>
-                    <div className="channel-name">{meta.author}</div>
-                    <div className="channel-sub">
-                      {users.length} watching together
+            <div className="meta-row">
+              <div className="channel">
+                {meta?.author ? (
+                  <>
+                    <Avatar name={meta.author} size={38} />
+                    <div>
+                      <div className="channel-name">{meta.author}</div>
+                      <div className="channel-sub">Synced theater playback</div>
                     </div>
+                  </>
+                ) : (
+                  <div className="channel-empty">
+                    <FilmIcon size={16} />
+                    <span>{videoId ? 'Fetching channel details…' : 'Queue a video above to begin'}</span>
                   </div>
-                </>
-              ) : (
-                <div className="channel-sub">{users.length} watching together</div>
-              )}
-            </div>
-            <div className="actions">
-              {voice.voiceOn ? (
-                <>
-                  <button type="button" className={`pill${voice.muted ? '' : ' active'}`} onClick={voice.toggleMute}>
-                    {voice.muted ? <MicOffIcon /> : <MicIcon />}
-                    {voice.muted ? 'Unmute' : 'Mic on'}
+                )}
+              </div>
+
+              <div className="actions">
+                {voice.voiceOn ? (
+                  <>
+                    <button type="button" className={`pill${voice.muted ? '' : ' active'}`} onClick={voice.toggleMute}>
+                      {voice.muted ? <MicOffIcon size={18} /> : <MicIcon size={18} />}
+                      <span>{voice.muted ? 'Unmute' : 'Mic on'}</span>
+                    </button>
+                    <button type="button" className="pill danger" onClick={voice.stop}>
+                      <CallEndIcon size={18} />
+                      <span>Leave voice</span>
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="pill primary voice-join" onClick={voice.start} disabled={status !== 'connected'}>
+                    <MicIcon size={18} />
+                    <span>Join voice</span>
+                    {inVoiceCount > 0 && <span className="voice-count">{inVoiceCount}</span>}
                   </button>
-                  <button type="button" className="pill danger" onClick={voice.stop}>
-                    <CallEndIcon />
-                    Leave voice
-                  </button>
-                </>
-              ) : (
-                <button type="button" className="pill primary" onClick={voice.start} disabled={status !== 'connected'}>
-                  <MicIcon />
-                  Join voice{inVoiceCount ? ` · ${inVoiceCount}` : ''}
-                </button>
-              )}
+                )}
+              </div>
             </div>
           </div>
 
-          <section className="desc-card">
-            <h2>
-              <GroupIcon size={18} />
-              Watching now · {users.length}
-            </h2>
+          <section className="audience-bar" aria-label="Viewers in room">
+            <div className="audience-head">
+              <div className="audience-title">
+                <GroupIcon size={17} />
+                <span>In the room</span>
+              </div>
+              <span className="viewer-count-badge">
+                <span className="pulse-dot" aria-hidden="true" />
+                {users.length} {users.length === 1 ? 'watching' : 'watching'}
+              </span>
+            </div>
             {voice.voiceError && <p className="voice-error">{voice.voiceError}</p>}
             <ul className="viewers">
               {users.map((u) => (
-                <li key={u.id}>
-                  <Avatar name={u.name} size={26} />
-                  <span>
-                    {u.name}
-                    {u.id === selfId && <span className="you"> (you)</span>}
+                <li
+                  key={u.id}
+                  className={`viewer-chip${u.inVoice ? ' in-voice-chip' : ''}${u.id === selfId ? ' is-self' : ''}`}
+                >
+                  <span className="viewer-avatar-wrap">
+                    <Avatar name={u.name} size={26} />
                   </span>
+                  <span className="viewer-name">{u.name}</span>
+                  {u.id === selfId && <span className="you-tag">you</span>}
                   {u.inVoice && (
                     <span className="in-voice" title="In voice">
-                      <MicIcon size={16} />
+                      <Equalizer />
                     </span>
                   )}
                 </li>
@@ -522,40 +588,64 @@ export default function Room({ roomId, initialVideo }) {
         <aside className="secondary">
           <section className="chatbox">
             <div className="chatbox-head">
-              Live chat
-              <span>{users.length} in room</span>
+              <div className="chatbox-title">
+                <span className="chat-live-dot" aria-hidden="true" />
+                <span>Live Chat</span>
+              </div>
+              <span className="chat-meta">
+                {chatMsgCount > 0 ? `${chatMsgCount} ${chatMsgCount === 1 ? 'message' : 'messages'}` : 'Front row'}
+              </span>
             </div>
+
             <ul className="messages">
-              {chat.length === 0 && <li className="empty">No messages yet. Say hi!</li>}
+              {chatMsgCount === 0 && (
+                <li className="empty">
+                  <div className="empty-art" aria-hidden="true">
+                    <span className="empty-bubble eb-1" />
+                    <span className="empty-bubble eb-2" />
+                    <span className="empty-bubble eb-3" />
+                  </div>
+                  <p className="empty-title">Quiet in the front row…</p>
+                  <p className="empty-sub">Say hi or drop a reaction when the scene hits.</p>
+                </li>
+              )}
               {chat.map((m) =>
                 m.system ? (
                   <li key={m.id} className="system">
-                    {m.text}
+                    <span>{m.text}</span>
                   </li>
                 ) : (
-                  <li key={m.id} className={m.from === selfId ? 'mine' : ''}>
-                    <Avatar name={m.name} size={24} />
-                    <div className="msg-text">
+                  <li key={m.id} className={`msg-item${m.from === selfId ? ' mine' : ''}`}>
+                    <Avatar name={m.name} size={26} />
+                    <div className="msg-body">
                       <span className="msg-name">{m.name}</span>
-                      {m.text}
+                      <span className="msg-text">{m.text}</span>
                     </div>
                   </li>
                 ),
               )}
-              <li ref={chatEndRef} aria-hidden="true" />
+              <li ref={chatEndRef} className="chat-anchor" aria-hidden="true" />
             </ul>
+
             <form className="chat-input" onSubmit={sendChat}>
-              <Avatar name={name} size={24} />
-              <input
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Chat..."
-                aria-label="Chat message"
-                maxLength={500}
-              />
-              <button type="submit" className="icon-btn" aria-label="Send" disabled={!chatInput.trim()}>
-                <SendIcon />
-              </button>
+              <div className="chat-composer">
+                <Avatar name={name || 'Guest'} size={26} />
+                <input
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Message the room..."
+                  aria-label="Chat message"
+                  maxLength={500}
+                />
+                <button
+                  type="submit"
+                  className={`send-btn${chatInput.trim() ? ' ready' : ''}`}
+                  aria-label="Send"
+                  disabled={!chatInput.trim()}
+                >
+                  <SendIcon size={16} />
+                </button>
+              </div>
             </form>
           </section>
         </aside>

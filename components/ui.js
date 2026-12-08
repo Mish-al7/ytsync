@@ -1,4 +1,4 @@
-// Small shared UI pieces: logo, avatar and icons (Material Icons paths, Apache 2.0).
+// Small shared UI pieces: logo, avatar, icons, and decorative cinema primitives.
 
 const Svg = ({ d, size = 20, ...rest }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...rest}>
@@ -53,40 +53,85 @@ export const GroupIcon = (p) => (
     d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
   />
 );
+export const ArrowRightIcon = (p) => (
+  <Svg {...p} d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" />
+);
+export const FilmIcon = (p) => (
+  <Svg
+    {...p}
+    d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"
+  />
+);
 
 export function Logo() {
   return (
     <span className="logo">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="16" fill="var(--accent)" />
-        <path d="M10 10.5v11l8-5.5z" fill="#fff" opacity="0.55" />
-        <path d="M14.5 10.5v11l8-5.5z" fill="#fff" />
-      </svg>
-      <span className="logo-text">ytsync</span>
+      <span className="logo-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 32 32">
+          <defs>
+            <linearGradient id="yts-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ff3366" />
+              <stop offset="55%" stopColor="#ff6b4a" />
+              <stop offset="100%" stopColor="#8b5cf6" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill="url(#yts-logo-grad)" />
+          <path d="M9.5 10.2v11.6l8.8-5.8z" fill="#fff" opacity="0.48" />
+          <path d="M14.5 10.2v11.6l8.8-5.8z" fill="#fff" />
+        </svg>
+      </span>
+      <span className="logo-text">
+        yt<span className="logo-accent">sync</span>
+      </span>
     </span>
   );
 }
 
-function hashHue(text) {
+export function hashHue(text) {
   let h = 0;
   for (const ch of String(text)) h = (h * 31 + ch.codePointAt(0)) % 360;
   return h;
 }
 
-export function Avatar({ name, size = 24 }) {
+export function Avatar({ name, size = 24, className = '' }) {
   const label = String(name || '?').trim();
+  const hue = hashHue(label);
+  const hue2 = (hue + 38) % 360;
   return (
     <span
-      className="avatar"
+      className={`avatar${className ? ` ${className}` : ''}`}
       style={{
         width: size,
         height: size,
-        fontSize: Math.round(size * 0.45),
-        background: `hsl(${hashHue(label)} 55% 45%)`,
+        fontSize: Math.round(size * 0.44),
+        background: `linear-gradient(135deg, hsl(${hue} 74% 52%), hsl(${hue2} 72% 40%))`,
+        '--avatar-hue': hue,
       }}
       aria-hidden="true"
     >
       {[...label][0]?.toUpperCase() || '?'}
     </span>
+  );
+}
+
+export function Equalizer() {
+  return (
+    <span className="eq" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+export function AmbientBackdrop() {
+  return (
+    <div className="ambient-bg" aria-hidden="true">
+      <div className="ambient-orb orb-rose" />
+      <div className="ambient-orb orb-violet" />
+      <div className="ambient-orb orb-teal" />
+      <div className="ambient-grid" />
+      <div className="ambient-grain" />
+    </div>
   );
 }
